@@ -6,6 +6,7 @@ import dev.cattyn.shulkerview.utils.ShulkerInfo;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.screen.slot.SlotActionType;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
 import org.joml.Vector2d;
 
@@ -15,8 +16,21 @@ public class RenderHandler implements Globals {
 
     public void render(DrawContext context, double mouseX, double mouseY) {
         int y = 3 + offset;
+        int maxX = 2;
+        boolean wasContainer = false;
         for (ShulkerInfo shulkerInfo : ShulkerViewEntrypoint.getInstance().getUpdateHandler().getShulkerList()) {
-            int count = 0, x = 2, startY = y, maxX = 22;
+            if (shulkerInfo.playerInventory() && wasContainer) {
+                y += 8;
+                String label = "Player Inventory";
+                int textWidth = mc.textRenderer.getWidth(label);
+                int textX = Math.max(2, 2 + (maxX - 2 - textWidth) / 2);
+                context.drawText(mc.textRenderer, Text.literal(label), textX, y, 0xFFFFFFFF, false);
+                y += 10;
+                context.fill(textX, y, textX + textWidth, y + 1, 0xFFFFFFFF);
+                y += 6;
+            }
+            int count = 0, x = 2, startY = y;
+            maxX = 22;
             for (ItemStack stack : shulkerInfo.stacks()) {
                 if (shulkerInfo.compact() && stack.isEmpty()) break;
                 if (count > 0 && count % 9 == 0) {
@@ -47,6 +61,7 @@ public class RenderHandler implements Globals {
             context.fill(2, startY, maxX, y, ShulkerViewEntrypoint.getInstance().getConfig().getBackground());
             context.fill(2, startY - 1, maxX, startY, shulkerInfo.color());
             y += 2;
+            wasContainer = !shulkerInfo.playerInventory();
         }
 
         height = y - offset;

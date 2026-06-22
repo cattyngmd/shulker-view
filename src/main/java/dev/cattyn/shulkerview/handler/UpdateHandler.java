@@ -6,6 +6,7 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
 import it.unimi.dsi.fastutil.objects.ObjectLists;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
+import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.screen.slot.Slot;
 
 public class UpdateHandler implements Globals {
@@ -16,7 +17,8 @@ public class UpdateHandler implements Globals {
         HandledScreen<?> screen = (HandledScreen<?>) mc.currentScreen;
         shulkerList.clear();
         for (Slot slot : screen.getScreenHandler().slots) {
-            ShulkerInfo shulkerInfo = ShulkerInfo.create(slot.getStack(), slot.id);
+            boolean isPlayerInventory = slot.inventory instanceof PlayerInventory;
+            ShulkerInfo shulkerInfo = ShulkerInfo.create(slot.getStack(), slot.id, isPlayerInventory);
             if (shulkerInfo == null) continue;
             shulkerList.add(shulkerInfo);
         }

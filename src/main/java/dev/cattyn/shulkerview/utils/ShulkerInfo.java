@@ -19,9 +19,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public record ShulkerInfo(ItemStack shulker, boolean compact, int color, int slot, List<ItemStack> stacks) {
+public record ShulkerInfo(ItemStack shulker, boolean compact, int color, int slot, boolean playerInventory, List<ItemStack> stacks) {
 
-    public static ShulkerInfo create(ItemStack stack, int slot) {
+    public static ShulkerInfo create(ItemStack stack, int slot, boolean playerInventory) {
         if (!(stack.getItem() instanceof BlockItem) || !(((BlockItem) stack.getItem()).getBlock() instanceof ShulkerBoxBlock)) return null;
         ShulkerBoxBlock block = (ShulkerBoxBlock) ((BlockItem) stack.getItem()).getBlock();
         List<ItemStack> items = DefaultedList.ofSize(27, ItemStack.EMPTY);
@@ -54,7 +54,7 @@ public record ShulkerInfo(ItemStack shulker, boolean compact, int color, int slo
             color = ColorHelper.Argb.withAlpha(255, block.getColor().getMapColor().color);
         }
 
-        return new ShulkerInfo(stack, compact, color, slot, items);
+        return new ShulkerInfo(stack, compact, color, slot, playerInventory, items);
     }
 
     private static void shrinkToCompact(List<ItemStack> items) {
