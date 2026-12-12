@@ -21,24 +21,21 @@ public record ShulkerInfo(ItemStack shulker, boolean compact, int color, int slo
         ShulkerBoxBlock block = getBlock(stack);
         if (block == null) return null;
 
-        List<ItemStack> items = DefaultedList.ofSize(27, ItemStack.EMPTY);
         ContainerComponent component = stack.getComponents().get(DataComponentTypes.CONTAINER);
 
         boolean compact = config.isCompact();
 
-        if (component != null) {
-            Item unstackable = null;
+        List<ItemStack> componentItems = component == null ? List.of() : component.stream().toList();
+        List<ItemStack> items = DefaultedList.ofSize(Math.max(27, componentItems.size()), ItemStack.EMPTY);
 
-            List<ItemStack> list = component.stream().toList();
-            for (int i = 0; i < list.size(); i++) {
-                ItemStack item = list.get(i);
-                items.set(i, item);
-                if (item.getMaxCount() == 1) {
-                    if (unstackable != null && !item.getItem().equals(unstackable)) compact = false;
-                    unstackable = item.getItem();
-                }
+        Item unstackable = null;
+        for (int i = 0; i < componentItems.size(); i++) {
+            ItemStack item = componentItems.get(i);
+            items.set(i, item);
+            if (item.getMaxCount() == 1) {
+                if (unstackable != null && !item.getItem().equals(unstackable)) compact = false;
+                unstackable = item.getItem();
             }
-
         }
 
         if (compact)
